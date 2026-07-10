@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echarina — Buku Catatan Developer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root{
+    --paper: #F6F1E6;
+    --paper-dim: #EDE5D3;
+    --ink: #1C2430;
+    --ink-soft: #4A5364;
+    --brass: #B9832E;
+    --brass-deep: #8C611E;
+    --sage: #6E7F5C;
+    --line: #D9CDB2;
+    --radius: 3px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.65;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(28,36,48,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+
+  ::selection{ background:var(--brass); color:var(--paper); }
+
+  a{ color:inherit; }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; color:var(--ink); }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--brass-deep);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .eyebrow::before{ content:"$"; color:var(--sage); }
+
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:18px 6%;
+    background:rgba(246,241,230,0.85);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:500;
+    font-size:0.95rem;
+  }
+  .logo span{ color:var(--brass); }
+  nav .clock{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+  }
+
+  section{ padding:130px 6% 70px; max-width:1080px; margin:0 auto; }
+  #home{ padding-top:170px; }
+
+  /* HERO */
+  .hero-name{
+    font-size:clamp(2.4rem, 6vw, 4.4rem);
+    line-height:1.05;
+    max-width:14ch;
+  }
+  .hero-name em{ font-style:italic; color:var(--brass-deep); }
+  .hero-meta{
+    margin-top:22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.9rem;
+    color:var(--ink-soft);
+  }
+  .hero-lede{
+    margin-top:26px;
+    max-width:56ch;
+    font-size:1.08rem;
+    color:var(--ink-soft);
+  }
+
+  .uptime-box{
+    margin-top:40px;
+    display:inline-block;
+    border:1px solid var(--line);
+    background:var(--paper-dim);
+    border-radius:var(--radius);
+    padding:16px 22px;
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .uptime-box .label{ font-size:0.7rem; color:var(--ink-soft); letter-spacing:0.08em; text-transform:uppercase; }
+  .uptime-box .value{ font-size:1.3rem; color:var(--brass-deep); margin-top:4px; }
+
+  /* SECTION HEADS */
+  .head{ margin-bottom:38px; position:relative; padding-right:78px; }
+  .head h2{ font-size:clamp(1.6rem,3.4vw,2.2rem); margin-top:6px; }
+  .head::after{
+    content:"";
+    position:absolute;
+    top:2px; right:0;
+    width:58px; height:34px;
+    background-image:repeating-linear-gradient(
+      to bottom,
+      var(--brass-deep) 0px, var(--brass-deep) 2px,
+      transparent 2px, transparent 8px
+    );
+    opacity:0.75;
+  }
+
+  /* ABOUT */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  .about-text p{ margin-bottom:16px; color:var(--ink-soft); }
+  .about-text .principle{
+    margin-top:22px;
+    padding-left:16px;
+    border-left:2px solid var(--brass);
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    color:var(--ink);
+  }
+
+  .terminal{
+    background:var(--ink);
+    color:#E7DFC9;
+    border-radius:8px;
+    overflow:hidden;
+    box-shadow:0 18px 40px -20px rgba(28,36,48,0.5);
+  }
+  .terminal-bar{
+    display:flex; gap:7px;
+    padding:11px 14px;
+    background:#141B24;
+  }
+  .terminal-bar span{ width:10px; height:10px; border-radius:50%; background:#3A4353; }
+  .terminal-body{
+    padding:20px 22px 26px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.85rem;
+    min-height:190px;
+  }
+  .terminal-body .prompt{ color:var(--sage); }
+  .terminal-body .out{ color:#B7AF95; margin:4px 0 14px; }
+  .cursor{ display:inline-block; width:7px; height:1em; background:var(--brass); vertical-align:text-bottom; animation:blink 1s step-end infinite; }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* JOURNEY */
+  .timeline{ border-left:2px solid var(--line); padding-left:28px; display:flex; flex-direction:column; gap:34px; }
+  .tl-item{ position:relative; }
+  .tl-item::before{
+    content:""; position:absolute; left:-33px; top:4px;
+    width:10px; height:10px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--brass);
+  }
+  .tl-cmd{ font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--brass-deep); margin-bottom:6px; }
+  .tl-item p{ color:var(--ink-soft); max-width:62ch; }
+
+  /* PROJECTS */
+  .dir-window{
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--paper-dim);
+  }
+  .dir-head{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    padding:10px 18px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .dir-row{
+    display:flex; justify-content:space-between; align-items:center;
+    gap:20px;
+    padding:20px 22px;
+    border-bottom:1px solid var(--line);
+    transition:background 0.2s ease;
+  }
+  .dir-row:last-child{ border-bottom:none; }
+  .dir-row:hover{ background:rgba(185,131,46,0.08); }
+  .dir-file{ font-family:'IBM Plex Mono', monospace; font-weight:500; color:var(--ink); }
+  .dir-desc{ color:var(--ink-soft); font-size:0.92rem; margin-top:3px; }
+  .dir-open{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.82rem;
+    white-space:nowrap;
+    color:var(--brass-deep);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+  }
+  .dir-row:hover .dir-open{ border-color:var(--brass-deep); }
+
+  /* NOTES / QUOTES CORKBOARD */
+  #notes .head p{ color:var(--ink-soft); max-width:56ch; margin-top:8px; }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));
+    gap:18px;
+    margin-top:10px;
+  }
+  .note{
+    background:var(--paper-dim);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:18px 16px 16px;
+    font-size:0.92rem;
+    color:var(--ink);
+    position:relative;
+    box-shadow:0 8px 18px -12px rgba(28,36,48,0.35);
+  }
+  .note::before{
+    content:"";
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+    width:10px; height:10px; border-radius:50%;
+    background:var(--brass); box-shadow:0 1px 2px rgba(0,0,0,0.3);
+  }
+
+  /* STACK / DEPENDENCIES */
+  .pkg-window{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper-dim);
+    overflow:hidden;
+  }
+  .pkg-head{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    padding:10px 18px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .pkg-body{ padding:22px 24px; }
+  .pkg-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:10px 0;
+    border-bottom:1px dashed var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.86rem;
+  }
+  .pkg-row:last-child{ border-bottom:none; }
+  .pkg-name{ color:var(--ink); }
+  .pkg-bar{ flex:1; margin:0 18px; height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .pkg-bar span{ display:block; height:100%; background:var(--brass); border-radius:3px; }
+  .pkg-level{ color:var(--brass-deep); width:34px; text-align:right; }
+
+  /* LEARNING NOW */
+  .learning-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:18px;
+  }
+  .learn-card{
+    border:1px solid var(--line);
+    background:var(--paper-dim);
+    border-radius:6px;
+    padding:20px 20px 22px;
+  }
+  .learn-status{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--sage);
+  }
+  .learn-card h3{ font-size:1.05rem; margin-top:8px; }
+  .learn-card p{ color:var(--ink-soft); font-size:0.9rem; margin-top:8px; }
+
+  /* LETTER TO FUTURE SELF */
+  .letter{
+    background:var(--paper-dim);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:44px 48px;
+    position:relative;
+  }
+  .letter::before{
+    content:"✉";
+    position:absolute; top:-18px; left:40px;
+    background:var(--brass); color:var(--paper);
+    width:36px; height:36px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem;
+  }
+  .letter p{
+    font-family:'Fraunces', serif;
+    font-size:1.05rem;
+    font-style:italic;
+    color:var(--ink);
+    max-width:64ch;
+    margin-bottom:16px;
+  }
+  .letter .sign{
+    margin-top:20px;
+    font-family:'IBM Plex Mono', monospace;
+    font-style:normal;
+    font-size:0.8rem;
+    color:var(--ink-soft);
+  }
+  @media (max-width: 600px){
+    .letter{ padding:36px 22px; }
+  }
+
+  /* GALLERY */
+  .gallery-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:20px;
+  }
+  .shot{
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    background:var(--ink);
+  }
+  .shot-frame{
+    height:150px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    color:#8C9AB0;
+    background:
+      linear-gradient(135deg, rgba(185,131,46,0.12), transparent 60%),
+      #182130;
+    position:relative;
+  }
+  .shot-frame::before{
+    content:"◆ ◆ ◆";
+    position:absolute; top:10px; left:12px;
+    font-size:0.6rem; letter-spacing:3px; color:#3A4353;
+  }
+  .shot-caption{
+    padding:14px 16px 16px;
+    background:var(--paper-dim);
+  }
+  .shot-caption .name{ font-family:'IBM Plex Mono', monospace; font-size:0.85rem; color:var(--ink); }
+  .shot-caption .desc{ font-size:0.85rem; color:var(--ink-soft); margin-top:4px; }
+
+  /* ACTIVITY HEATMAP */
+  .heatmap-wrap{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper-dim);
+    padding:24px;
+    overflow-x:auto;
+  }
+  .heatmap{
+    display:grid;
+    grid-template-rows:repeat(7, 13px);
+    grid-auto-flow:column;
+    gap:3px;
+    min-width:600px;
+  }
+  .heatmap i{
+    width:13px; height:13px; border-radius:2px;
+    background:var(--line);
+    display:block;
+  }
+  .heatmap-legend{
+    margin-top:16px;
+    display:flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+  }
+  .heatmap-legend i{ width:12px; height:12px; border-radius:2px; display:inline-block; }
+
+  /* PLAYLIST */
+  .playlist{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper-dim);
+    overflow:hidden;
+  }
+  .track{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 20px;
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.85rem;
+  }
+  .track:last-child{ border-bottom:none; }
+  .track .num{ color:var(--brass-deep); width:20px; }
+  .track .title{ color:var(--ink); flex:1; }
+  .track .dur{ color:var(--ink-soft); }
+
+  /* FAQ */
+  .faq-item{
+    border-bottom:1px solid var(--line);
+    padding:18px 0;
+  }
+  .faq-item:first-child{ border-top:1px solid var(--line); }
+  .faq-q{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.9rem;
+    color:var(--brass-deep);
+    margin-bottom:8px;
+  }
+  .faq-a{ color:var(--ink-soft); max-width:62ch; }
+
+  /* GUESTBOOK */
+  .guestbook{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper-dim);
+    padding:26px 28px;
+  }
+  .gb-entry{ padding:14px 0; border-bottom:1px dashed var(--line); }
+  .gb-entry:last-child{ border-bottom:none; }
+  .gb-name{ font-family:'IBM Plex Mono', monospace; font-size:0.82rem; color:var(--brass-deep); }
+  .gb-msg{ color:var(--ink-soft); margin-top:4px; font-size:0.92rem; }
+
+  /* DIARY PAGE */
+  .diary{
+    background:
+      repeating-linear-gradient(var(--paper-dim) 0 31px, var(--line) 31px 32px);
+    border:1px solid var(--line);
+    border-left:3px solid var(--brass);
+    border-radius:4px;
+    padding:28px 32px;
+  }
+  .diary p{ margin-bottom:12px; color:var(--ink-soft); max-width:66ch; }
+  .diary p:last-child{ margin-bottom:0; }
+
+  /* FACT CARDS */
+  .fact-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+    gap:16px;
+  }
+  .fact-card{
+    border:1px solid var(--line);
+    background:var(--paper-dim);
+    border-radius:6px;
+    padding:18px;
+  }
+  .fact-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--sage);
+  }
+  .fact-value{
+    font-family:'Fraunces', serif;
+    font-size:1.15rem;
+    margin-top:8px;
+    color:var(--ink);
+  }
+
+  /* POSTCARDS */
+  .postcard-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:18px;
+  }
+  .postcard{
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:var(--paper-dim);
+    padding:4px;
+  }
+  .postcard-inner{
+    border:1px dashed var(--line);
+    border-radius:4px;
+    padding:20px 16px;
+    text-align:center;
+  }
+  .postcard-mark{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7rem;
+    color:var(--brass-deep);
+    letter-spacing:0.06em;
+  }
+  .postcard h3{ font-size:1.05rem; margin-top:8px; }
+  .postcard p{ font-size:0.85rem; color:var(--ink-soft); margin-top:6px; }
+
+  /* PRINCIPLE PLAQUES */
+  .plaque-row{
+    display:flex; flex-wrap:wrap; gap:14px;
+  }
+  .plaque{
+    border:1.5px solid var(--brass-deep);
+    border-radius:30px;
+    padding:10px 22px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.85rem;
+    color:var(--brass-deep);
+    background:var(--paper-dim);
+  }
+
+  /* WISHLIST */
+  .wishlist{
+    display:flex; flex-direction:column; gap:0;
+  }
+  .wish-item{
+    display:flex; align-items:flex-start; gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .wish-item:first-child{ border-top:1px solid var(--line); }
+  .wish-box{
+    width:16px; height:16px; margin-top:3px;
+    border:1.5px solid var(--brass-deep);
+    border-radius:3px;
+    flex-shrink:0;
+  }
+  .wish-item p{ color:var(--ink-soft); }
+
+  footer{
+    text-align:center; padding:50px 6% 60px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    border-top:1px solid var(--line);
+  }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.active{ opacity:1; transform:translateY(0); }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--brass-deep);
+    outline-offset:3px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .reveal{ opacity:1; transform:none; transition:none; }
+    .cursor{ animation:none; }
+  }
+
+  @media (max-width: 780px){
+    .about-grid{ grid-template-columns:1fr; }
+    nav .clock{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">echarina<span>@</span>jakarta</div>
+  <div class="clock" id="liveClock"></div>
+</nav>
+
+<section id="home" class="reveal">
+  <p class="eyebrow">catatan ulang tahun</p>
+  <h1 class="hero-name">Selamat ulang tahun,<br><em>Echarina.</em></h1>
+  <p class="hero-meta">Lahir 10 Juli 2010 — Jakarta</p>
+  <p class="hero-lede">Halaman ini adalah versi kecil dari buku catatan seorang developer muda: sedikit tentang siapa saya, apa yang sudah saya bangun, dan pelajaran yang saya bawa sepanjang jalan.</p>
+
+  <div class="uptime-box">
+    <div class="label">usia berjalan</div>
+    <div class="value" id="ageTicker">menghitung…</div>
+  </div>
+</section>
+
+<section id="about" class="reveal">
+  <div class="head">
+    <p class="eyebrow">tentang</p>
+    <h2>Siapa saya, singkatnya</h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Saya Echarina, tinggal di Jakarta, dan sebagian besar waktu luang saya habis di depan editor kode. Saya bukan tipe yang paling ramai dikenal orang — lingkaran dekat saya kecil, tapi cukup untuk membuat saya merasa punya tempat.</p>
+      <p>Saya sudah beberapa kali diremehkan, kadang oleh orang yang seharusnya mendukung. Saya memilih untuk tidak membalasnya dengan cara yang sama. Menurut saya, tetap baik itu bukan tanda lemah — itu pilihan yang butuh usaha lebih.</p>
+      <p class="principle">Konsistensi mengalahkan validasi orang lain.</p>
+    </div>
+    <div class="terminal">
+      <div class="terminal-bar"><span></span><span></span><span></span></div>
+      <div class="terminal-body">
+        <div><span class="prompt">echarina@jakarta</span> ~ % whoami</div>
+        <div class="out">developer muda, masih belajar, tidak buru-buru</div>
+        <div><span class="prompt">echarina@jakarta</span> ~ % cat teman.txt</div>
+        <div class="out">28 kenalan · 3 sahabat yang benar-benar tahu saya</div>
+        <div><span class="prompt">echarina@jakarta</span> ~ % <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="journey" class="reveal">
+  <div class="head">
+    <p class="eyebrow">perjalanan</p>
+    <h2>Dari Jakarta ke baris kode pertama</h2>
+  </div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-cmd">$ git init</div>
+      <p>Semua dimulai dari rasa penasaran — bagaimana sebuah tombol bisa "hidup" di layar. Dari situ saya mulai coba-coba sendiri, banyak salahnya, tapi jalan terus.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-cmd">$ git commit -m "belajar dari kegagalan"</div>
+      <p>Ada masa-masa saya merasa kecil karena diremehkan. Saya belajar bahwa cara terbaik menjawabnya bukan dengan membuktikan diri ke orang lain, tapi dengan tetap membangun sesuatu yang nyata.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-cmd">$ git push origin masa-depan</div>
+      <p>Sekarang saya terus mendorong proyek-proyek kecil saya keluar ke dunia — bukan karena sudah sempurna, tapi karena satu-satunya cara maju adalah dengan terus mengirim versi berikutnya.</p>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="reveal">
+  <div class="head">
+    <p class="eyebrow">proyek</p>
+    <h2>Yang sudah saya bangun</h2>
+  </div>
+  <div class="dir-window">
+    <div class="dir-head">~/proyek % ls -la</div>
+    <div class="dir-row">
+      <div>
+        <div class="dir-file">flappybird-3d/</div>
+        <div class="dir-desc">Game klasik yang saya bangun ulang dalam ruang tiga dimensi.</div>
+      </div>
+      <a class="dir-open" href="https://flappybird-3d.vercel.app/" target="_blank" rel="noopener">buka →</a>
+    </div>
+    <div class="dir-row">
+      <div>
+        <div class="dir-file">toko-online/</div>
+        <div class="dir-desc">Platform e-commerce sederhana, dari front-end sampai alur belanjanya.</div>
+      </div>
+      <a class="dir-open" href="https://buildwithme-eta.vercel.app/" target="_blank" rel="noopener">buka →</a>
+    </div>
+  </div>
+</section>
+
+<section id="notes" class="reveal">
+  <div class="head">
+    <p class="eyebrow">catatan tempel</p>
+    <h2>Hal-hal yang saya tulis untuk diri sendiri</h2>
+    <p>Bukan kutipan orang lain — ini kalimat-kalimat yang saya tempel di meja kerja saya sendiri, untuk dibaca ulang di hari yang berat.</p>
+  </div>
+  <div class="board" id="noteBoard"></div>
+</section>
+
+<section id="stack" class="reveal">
+  <div class="head">
+    <p class="eyebrow">peralatan</p>
+    <h2>Yang biasa saya pakai</h2>
+  </div>
+  <div class="pkg-window">
+    <div class="pkg-head">~/proyek % cat package.json</div>
+    <div class="pkg-body">
+      <div class="pkg-row"><span class="pkg-name">html &amp; css</span><span class="pkg-bar"><span style="width:88%"></span></span><span class="pkg-level">88%</span></div>
+      <div class="pkg-row"><span class="pkg-name">javascript</span><span class="pkg-bar"><span style="width:80%"></span></span><span class="pkg-level">80%</span></div>
+      <div class="pkg-row"><span class="pkg-name">three.js</span><span class="pkg-bar"><span style="width:62%"></span></span><span class="pkg-level">62%</span></div>
+      <div class="pkg-row"><span class="pkg-name">game logic &amp; animasi</span><span class="pkg-bar"><span style="width:70%"></span></span><span class="pkg-level">70%</span></div>
+      <div class="pkg-row"><span class="pkg-name">desain UI sederhana</span><span class="pkg-bar"><span style="width:58%"></span></span><span class="pkg-level">58%</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="learning" class="reveal">
+  <div class="head">
+    <p class="eyebrow">sedang dipelajari</p>
+    <h2>Yang lagi saya kejar sekarang</h2>
+  </div>
+  <div class="learning-grid">
+    <div class="learn-card">
+      <div class="learn-status">in progress</div>
+      <h3>Fisika game yang lebih halus</h3>
+      <p>Belajar bikin gerakan dan tabrakan di game terasa lebih natural, bukan cuma sekadar jalan.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-status">baru dimulai</div>
+      <h3>Desain suara sederhana</h3>
+      <p>Coba-coba bikin efek suara sendiri lewat kode, tanpa harus rekam atau download file dari luar.</p>
+    </div>
+    <div class="learn-card">
+      <div class="learn-status">rencana ke depan</div>
+      <h3>Menyimpan data pemain</h3>
+      <p>Supaya progres di game saya nggak hilang tiap kali halaman di-refresh.</p>
+    </div>
+  </div>
+</section>
+
+<section id="letter" class="reveal">
+  <div class="head">
+    <p class="eyebrow">surat kecil</p>
+    <h2>Untuk Echarina yang lebih besar nanti</h2>
+  </div>
+  <div class="letter">
+    <p>Kalau suatu hari kamu baca ini lagi, semoga kamu masih ingat kenapa kamu mulai: bukan buat mengalahkan siapa-siapa, cuma buat membuktikan ke diri sendiri kalau kamu bisa membangun sesuatu dari nol.</p>
+    <p>Kalau nanti ada hari yang berat lagi, baca ulang catatan tempel di halaman ini. Itu ditulis oleh kamu yang masih percaya, untuk kamu yang mungkin lagi butuh diingatkan.</p>
+    <div class="sign">— ditulis 10 Juli, disimpan untuk dibaca lagi nanti</div>
+  </div>
+</section>
+
+<section id="gallery" class="reveal">
+  <div class="head">
+    <p class="eyebrow">galeri</p>
+    <h2>Cuplikan dari proyek-proyek saya</h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="shot">
+      <div class="shot-frame">flappybird-3d — preview</div>
+      <div class="shot-caption">
+        <div class="name">flappybird-3d/screenshot-01.png</div>
+        <div class="desc">Sudut pandang orang pertama saat terbang di antara ring.</div>
+      </div>
+    </div>
+    <div class="shot">
+      <div class="shot-frame">toko-online — preview</div>
+      <div class="shot-caption">
+        <div class="name">toko-online/screenshot-01.png</div>
+        <div class="desc">Halaman keranjang belanja dengan alur checkout sederhana.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="activity" class="reveal">
+  <div class="head">
+    <p class="eyebrow">aktivitas</p>
+    <h2>Seberapa sering saya ngoding</h2>
+  </div>
+  <div class="heatmap-wrap">
+    <div class="heatmap" id="heatmap"></div>
+    <div class="heatmap-legend">
+      <span>sepi</span>
+      <i style="background:var(--line)"></i>
+      <i style="background:#D9C08A"></i>
+      <i style="background:#C99A46"></i>
+      <i style="background:var(--brass-deep)"></i>
+      <span>rutin</span>
+    </div>
+  </div>
+</section>
+
+<section id="playlist" class="reveal">
+  <div class="head">
+    <p class="eyebrow">playlist</p>
+    <h2>Yang saya putar saat ngoding</h2>
+  </div>
+  <div class="playlist">
+    <div class="track"><span class="num">01</span><span class="title">lo-fi beats buat fokus</span><span class="dur">non-stop</span></div>
+    <div class="track"><span class="num">02</span><span class="title">soundtrack game favorit</span><span class="dur">rotasi</span></div>
+    <div class="track"><span class="num">03</span><span class="title">instrumen piano pelan</span><span class="dur">malam hari</span></div>
+    <div class="track"><span class="num">04</span><span class="title">suara hujan buat menenangkan pikiran</span><span class="dur">saat stuck</span></div>
+  </div>
+</section>
+
+<section id="faq" class="reveal">
+  <div class="head">
+    <p class="eyebrow">tanya jawab</p>
+    <h2>Yang sering ditanyakan</h2>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q">Kenapa fokus ke game, bukan yang lain?</div>
+      <div class="faq-a">Karena game itu gabungan dari semua yang saya suka: logika, visual, dan sedikit cerita.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Belajar coding otodidak atau ada yang ngajarin?</div>
+      <div class="faq-a">Sebagian besar otodidak — coba, gagal, cari tahu kenapa gagal, coba lagi.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Ada rencana proyek besar berikutnya?</div>
+      <div class="faq-a">Ada beberapa ide, tapi saya lebih suka menyelesaikan satu proyek dulu sebelum cerita ke orang lain.</div>
+    </div>
+  </div>
+</section>
+
+<section id="guestbook" class="reveal">
+  <div class="head">
+    <p class="eyebrow">buku tamu</p>
+    <h2>Pesan dari 3 sahabat saya</h2>
+  </div>
+  <div class="guestbook">
+    <div class="gb-entry">
+      <div class="gb-name">sahabat #1</div>
+      <div class="gb-msg">Semangat terus ya, hasil kerja kerasmu udah kelihatan banyak.</div>
+    </div>
+    <div class="gb-entry">
+      <div class="gb-name">sahabat #2</div>
+      <div class="gb-msg">Selamat ulang tahun! Jangan lupa istirahat di sela-sela ngoding.</div>
+    </div>
+    <div class="gb-entry">
+      <div class="gb-name">sahabat #3</div>
+      <div class="gb-msg">Proyek-proyekmu keren banget, ditunggu yang berikutnya.</div>
+    </div>
+  </div>
+</section>
+
+<section id="kisah" class="reveal">
+  <div class="head">
+    <p class="eyebrow">kisah singkat</p>
+    <h2>Cerita di luar layar komputer</h2>
+  </div>
+  <div class="diary">
+    <p>Di luar jam ngoding, hidup saya sebenarnya sederhana. Saya anak Jakarta, tumbuh di lingkungan yang tidak selalu mudah, dan belajar dari kecil bahwa tidak semua orang akan memperlakukan kita dengan adil.</p>
+    <p>Ada masa saya merasa sendirian, tapi saya beruntung punya beberapa orang yang benar-benar ada — jumlahnya sedikit, tapi cukup untuk membuat saya percaya bahwa dunia tidak seburuk itu.</p>
+    <p>Saya memilih untuk tidak menyimpan dendam. Bukan karena mudah, tapi karena saya tidak mau jadi orang yang sama seperti mereka yang pernah menyakiti saya.</p>
+  </div>
+</section>
+
+<section id="fakta" class="reveal">
+  <div class="head">
+    <p class="eyebrow">fakta kecil</p>
+    <h2>Beberapa hal tentang saya</h2>
+  </div>
+  <div class="fact-grid">
+    <div class="fact-card"><div class="fact-label">asal</div><div class="fact-value">Jakarta</div></div>
+    <div class="fact-card"><div class="fact-label">lahir</div><div class="fact-value">10 Juli 2010</div></div>
+    <div class="fact-card"><div class="fact-label">sahabat dekat</div><div class="fact-value">3 orang</div></div>
+    <div class="fact-card"><div class="fact-label">sifat</div><div class="fact-value">tenang &amp; sabar</div></div>
+  </div>
+</section>
+
+<section id="tempat" class="reveal">
+  <div class="head">
+    <p class="eyebrow">tempat favorit</p>
+    <h2>Sudut-sudut Jakarta yang saya suka</h2>
+  </div>
+  <div class="postcard-row">
+    <div class="postcard">
+      <div class="postcard-inner">
+        <div class="postcard-mark">◆ rumah</div>
+        <h3>Kamar sendiri</h3>
+        <p>Tempat paling tenang untuk mikir dan istirahat sejenak dari keramaian.</p>
+      </div>
+    </div>
+    <div class="postcard">
+      <div class="postcard-inner">
+        <div class="postcard-mark">◆ luar rumah</div>
+        <h3>Taman dekat rumah</h3>
+        <p>Tempat jalan santai kalau kepala lagi penuh.</p>
+      </div>
+    </div>
+    <div class="postcard">
+      <div class="postcard-inner">
+        <div class="postcard-mark">◆ bareng teman</div>
+        <h3>Tempat nongkrong sederhana</h3>
+        <p>Ngobrol ringan sama sahabat, tanpa perlu jadi orang lain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prinsip" class="reveal">
+  <div class="head">
+    <p class="eyebrow">prinsip hidup</p>
+    <h2>Yang saya pegang, di luar coding</h2>
+  </div>
+  <div class="plaque-row">
+    <span class="plaque">baik walau diremehkan</span>
+    <span class="plaque">sedikit teman, tapi tulus</span>
+    <span class="plaque">tidak membalas dengan kebencian</span>
+    <span class="plaque">jujur sama diri sendiri</span>
+    <span class="plaque">pelan-pelan asal jalan terus</span>
+  </div>
+</section>
+
+<section id="harapan" class="reveal">
+  <div class="head">
+    <p class="eyebrow">harapan</p>
+    <h2>Yang saya harapkan tahun ini</h2>
+  </div>
+  <div class="wishlist">
+    <div class="wish-item"><span class="wish-box"></span><p>Lebih berani cerita ke orang lain saat ada yang mengganggu, bukan cuma dipendam sendiri.</p></div>
+    <div class="wish-item"><span class="wish-box"></span><p>Bisa lebih dekat lagi sama 3 sahabat saya, apapun yang terjadi.</p></div>
+    <div class="wish-item"><span class="wish-box"></span><p>Tetap jadi orang baik, meskipun dunia kadang tidak membalasnya dengan setimpal.</p></div>
+    <div class="wish-item"><span class="wish-box"></span><p>Belajar lebih sabar sama diri sendiri, tidak cuma sama orang lain.</p></div>
+  </div>
+</section>
+
+<footer>
+  echarina · jakarta · dibangun baris demi baris
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('active'); });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=>io.observe(el));
+
+  // Live clock
+  function tickClock(){
+    const el = document.getElementById('liveClock');
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' }) + ' WIB';
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // Age ticker: born 10 July 2010
+  const birth = new Date(2010, 6, 10, 0, 0, 0);
+  function tickAge(){
+    const now = new Date();
+    const diffMs = now - birth;
+    const totalDays = Math.floor(diffMs / 86400000);
+    const years = now.getFullYear() - birth.getFullYear() -
+      ((now.getMonth() < birth.getMonth() || (now.getMonth()===birth.getMonth() && now.getDate()<birth.getDate())) ? 1 : 0);
+    document.getElementById('ageTicker').textContent = years + ' tahun · ' + totalDays.toLocaleString('id-ID') + ' hari';
+  }
+  tickAge();
+  setInterval(tickAge, 60000);
+
+  // Activity heatmap
+  const heatmap = document.getElementById('heatmap');
+  const shades = ['var(--line)', '#D9C08A', '#C99A46', 'var(--brass-deep)'];
+  for(let i=0; i<126; i++){
+    const cell = document.createElement('i');
+    const level = Math.floor(Math.random() * shades.length);
+    cell.style.background = shades[level];
+    heatmap.appendChild(cell);
+  }
+
+  // Notes board
+  const notes = [
+    "Coding adalah seni membangun masa depan.",
+    "Jangan dengar mereka yang meremehkanmu.",
+    "Bug adalah peluang untuk belajar.",
+    "Sabar adalah fitur utama seorang developer.",
+    "Kebaikanmu adalah kekuatanmu.",
+    "Fokus pada progres, bukan kesempurnaan.",
+    "Tetaplah baik di dunia yang keras.",
+    "Gagal itu bagian dari proses, bukan akhir.",
+    "Mimpimu lebih besar dari ejekan mereka.",
+    "Integritas lebih berharga dari sekadar skill.",
+    "Bantu sesama, tumbuh bersama.",
+    "Setiap error ada solusinya, cari saja pelan-pelan.",
+    "Terus belajar, jangan berhenti di sini.",
+    "Bekerjalah dalam diam, biarkan hasil yang bicara.",
+    "Jangan berhenti sebelum kamu bangga sendiri.",
+    "Coding bukan cuma soal komputer, tapi logika dan hati.",
+    "Kebaikan adalah investasi jangka panjang.",
+    "Konsistensi mengalahkan bakat yang tidak dilatih.",
+    "Tetap rendah hati walau sudah banyak belajar.",
+    "Jadilah solusi, bukan bagian dari masalah.",
+    "Jangan biarkan orang lain menentukan nilaimu.",
+    "Teruslah melangkah, Echarina — satu baris kode setiap hari."
+  ];
+  const board = document.getElementById('noteBoard');
+  notes.forEach((text, i)=>{
+    const div = document.createElement('div');
+    div.className = 'note';
+    const rotate = (i % 5 - 2) * 1.1;
+    div.style.transform = `rotate(${rotate}deg)`;
+    div.textContent = text;
+    board.appendChild(div);
+  });
+</script>
+
+</body>
+</html>
